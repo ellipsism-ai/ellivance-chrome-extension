@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Ellivance",
+  "short_name": "Ellivance",
+  "version": "1.0.0",
+  "description": "A board-based new tab page for organizing your bookmarks into boards and pages, with themeable wallpapers and privacy mode.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Ellivance"
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "bookmarks",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ]
+}

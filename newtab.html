@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ellivance</title>
+<link rel="icon" type="image/png" href="icons/icon48.png" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<div id="bg-layer" aria-hidden="true"></div>
+<video id="bg-video" class="hidden" autoplay loop muted playsinline aria-hidden="true"></video>
+<div id="bg-scrim" aria-hidden="true"></div>
+
+<div id="app">
+
+  <!-- Top bar: page tabs -->
+  <header id="topbar">
+    <div id="page-tabs" role="tablist"></div>
+    <button id="add-page-btn" class="tab-icon-btn" title="Add page" aria-label="Add page">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </header>
+
+  <!-- Board area: a free-floating canvas. Boards sit at explicit x/y positions
+       so they can be dragged anywhere — under, beside, or into open gaps —
+       with no grid or column locking them together. -->
+  <main id="board-wrap">
+    <div id="boards-container">
+      <div id="boards-layer"></div>
+    </div>
+  </main>
+
+  <!-- Right vertical toolbar -->
+  <nav id="side-toolbar" aria-label="Tools">
+    <button class="tool-btn" id="tool-search" data-tip="Search / Add board">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-import" data-tip="Import &amp; export">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-focus" data-tip="Privacy mode">
+      <svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7"/><circle cx="7.5" cy="12.5" r="2"/><circle cx="16.5" cy="12.5" r="2"/><path d="M2 5l3 2M22 5l-3 2"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-manage" data-tip="Manage boards">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><path d="m14.5 17.5 2 2 4-4"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-trash" data-tip="Trash">
+      <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+    </button>
+    <button class="tool-btn" id="tool-more" data-tip="More tools">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+    </button>
+    <button class="tool-btn accent-btn" id="tool-settings" data-tip="Settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.36.1.75.1 1.11 0H22a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+    </button>
+  </nav>
+
+  <!-- Bottom-left wallpaper quick button -->
+  <button id="wallpaper-btn" data-tip="Change wallpaper" aria-label="Change wallpaper">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+  </button>
+
+</div><!-- /#app -->
+
+<!-- STYLE / WALLPAPER PANEL -->
+<div id="style-panel" class="floating-panel hidden">
+  <div class="panel-title">Style</div>
+  <div class="seg-toggle" id="theme-toggle">
+    <button class="seg-btn active" data-theme="dark">Dark</button>
+    <button class="seg-btn" data-theme="light">Light</button>
+  </div>
+  <div class="wallpaper-section-label">
+    <span>STARTER WALLPAPERS</span>
+    <span class="count-badge" id="wallpaper-count">0</span>
+  </div>
+  <div class="wallpaper-grid" id="wallpaper-grid"></div>
+  <div class="panel-actions">
+    <button class="btn btn-outline" id="upload-wallpaper-btn">Import Custom Media</button>
+    <button class="btn btn-outline" id="adjust-style-btn">Adjust Style</button>
+  </div>
+  <input type="file" id="wallpaper-file-input" accept="image/*,video/*" hidden />
+</div>
+
+<!-- ADJUST WALLPAPER STYLE MODAL -->
+<div id="adjust-style-modal" class="modal hidden">
+  <h2>Adjust Wallpaper Style</h2>
+  <p class="modal-text" id="adjust-style-sub">Dark theme on this device.</p>
+
+  <div class="adjust-grid">
+    <div class="swatch-field">
+      <div class="swatch-field-head"><span>Primary Color</span><span class="hex-badge" id="primary-hex">#7C5CFF</span></div>
+      <input type="color" id="primary-color-input" class="swatch-input" value="#7c5cff" />
+    </div>
+    <div class="swatch-field">
+      <div class="swatch-field-head"><span>Board Color</span><span class="hex-badge" id="board-hex">#1C1817</span></div>
+      <input type="color" id="board-color-input" class="swatch-input" value="#1c1817" />
+    </div>
+  </div>
+
+  <label class="checkbox-row">
+    <input type="checkbox" id="board-transparent-input" />
+    <span>Transparent board (blur only, no colour tint)</span>
+  </label>
+
+  <div class="slider-field">
+    <div class="slider-field-head"><span>Board Opacity</span><span id="board-opacity-val">50%</span></div>
+    <input type="range" id="board-opacity-input" min="0" max="100" value="50" />
+  </div>
+
+  <div class="slider-field">
+    <div class="slider-field-head"><span>Board Blur</span><span id="board-blur-val">16px</span></div>
+    <input type="range" id="board-blur-input" min="0" max="40" value="16" />
+  </div>
+
+  <div class="modal-actions spread">
+    <button class="btn btn-ghost" id="adjust-style-reset">Reset</button>
+    <div style="display:flex; gap:10px;">
+      <button class="btn btn-ghost" id="adjust-style-cancel">Cancel</button>
+      <button class="btn btn-primary" id="adjust-style-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- IMPORT / EXPORT DROPDOWN -->
+<div id="import-menu" class="dropdown hidden">
+  <button class="dropdown-item" id="open-import-links">
+    <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+    Import Links…
+  </button>
+  <button class="dropdown-item" id="import-chrome-bookmarks">
+    <svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+    Import Chrome Bookmarks
+  </button>
+  <button class="dropdown-item" id="export-links">
+    <svg viewBox="0 0 24 24"><path d="M12 21V9m0 0-4 4m4-4 4 4"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg>
+    Export Links
+  </button>
+</div>
+
+<!-- SEARCH / ADD BOARD switcher — the one button covers both, chosen here -->
+<div id="search-add-menu" class="dropdown hidden">
+  <button class="dropdown-item" id="menu-search-bookmarks">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    Search Bookmarks
+  </button>
+  <button class="dropdown-item" id="menu-add-board">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="13" height="16" rx="2"/><path d="M7 9h5M7 13h3"/><circle cx="18.5" cy="17.5" r="4.5" fill="currentColor" stroke="none"/><path d="M18.5 15.7v3.6M16.7 17.5h3.6" stroke="var(--surface-solid)" stroke-width="1.6"/></svg>
+    Add Board
+  </button>
+</div>
+
+<!-- IMPORT LINKS MODAL -->
+<div id="import-links-modal" class="modal wide hidden">
+  <h2>Import Links</h2>
+  <textarea id="il-paste" class="textarea-input tall" placeholder="Paste URLs, HTML, or any text containing links…"></textarea>
+
+  <div class="upload-row">
+    <button class="btn btn-outline" id="il-upload-btn">
+      <svg class="inline-ic-sm" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+      Upload File
+    </button>
+    <span class="upload-hint">HTML, JSON, CSV, TXT, MD</span>
+    <input type="file" id="il-file-input" accept=".html,.htm,.json,.csv,.txt,.md" hidden />
+  </div>
+
+  <label class="field-label">Grouping</label>
+  <select id="il-grouping" class="select-input full">
+    <option value="single" selected>Single board (drag bookmarks out to sort)</option>
+    <option value="smart">Smart (auto-detect, groups by site)</option>
+  </select>
+
+  <div class="target-location-block">
+    <div class="field-row-header"><span class="field-label" style="margin:0;">Target Location</span></div>
+    <label class="field-label">Page</label>
+    <select id="il-page" class="select-input full"></select>
+  </div>
+
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="il-cancel">Cancel</button>
+    <button class="btn btn-primary" id="il-import">Import Links</button>
+  </div>
+</div>
+
+<!-- PAGE CONTEXT MENU -->
+<div id="page-context-menu" class="dropdown hidden">
+  <button class="dropdown-item" id="page-rename"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Rename</button>
+  <button class="dropdown-item" id="page-share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.6 6.8-3.8M8.6 13.4l6.8 3.8"/></svg>Share Page</button>
+  <button class="dropdown-item danger" id="page-delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete</button>
+</div>
+
+<!-- BOARD CONTEXT MENU -->
+<div id="board-context-menu" class="dropdown hidden">
+  <button class="dropdown-item" id="board-rename"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Rename</button>
+  <button class="dropdown-item" id="board-copy-links"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy All Links</button>
+  <button class="dropdown-item danger" id="board-delete"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Delete Board</button>
+</div>
+
+<!-- MORE TOOLS MENU (grouped right-side tools) -->
+<div id="more-tools-menu" class="dropdown hidden">
+  <button class="dropdown-item" id="more-import"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>Import &amp; Export</button>
+  <button class="dropdown-item" id="more-focus"><svg viewBox="0 0 24 24"><path d="M3 12s3.5-7 9-7 9 7 9 7"/><circle cx="7.5" cy="12.5" r="2"/><circle cx="16.5" cy="12.5" r="2"/></svg>Privacy Mode</button>
+  <button class="dropdown-item" id="more-manage"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/></svg>Manage Boards</button>
+  <button class="dropdown-item" id="more-trash"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Trash</button>
+</div>
+
+<!-- MANAGE BOARDS PANEL -->
+<div id="manage-panel" class="floating-panel hidden">
+  <div class="panel-title">Manage Boards</div>
+  <div class="panel-sub">Drag to reorder &middot; toggle to show or hide on this page</div>
+  <div id="manage-board-list" class="manage-list"></div>
+</div>
+
+<!-- SEARCH OVERLAY -->
+<div id="search-overlay" class="hidden">
+  <div id="search-box">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+    <input type="text" id="search-input" placeholder="Search bookmarks…" autocomplete="off" />
+    <button id="search-close" aria-label="Close search">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div id="search-results"></div>
+</div>
+
+<!-- MODAL OVERLAY (generic) -->
+<div id="modal-overlay" class="hidden"></div>
+
+<!-- EDIT BOOKMARK MODAL -->
+<div id="edit-bookmark-modal" class="modal hidden">
+  <h2 id="edit-bookmark-title">Edit Bookmark</h2>
+  <label class="field-label" for="eb-url">URL <span class="req">*</span></label>
+  <input type="text" id="eb-url" class="text-input" placeholder="https://example.com" />
+  <div class="field-row-header">
+    <label class="field-label" for="eb-title">Title <span class="req">*</span></label>
+    <button class="link-btn" id="eb-fetch-title">Fetch Title</button>
+  </div>
+  <input type="text" id="eb-title" class="text-input" placeholder="Site title" />
+  <label class="field-label" for="eb-desc">Description</label>
+  <textarea id="eb-desc" class="textarea-input" maxlength="2000" placeholder="Optional description shown below the title…"></textarea>
+  <div class="char-count"><span id="eb-desc-count">0</span>/2000</div>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="eb-cancel">Cancel</button>
+    <button class="btn btn-primary" id="eb-save">Save Changes</button>
+  </div>
+</div>
+
+<!-- ADD NEW PAGE MODAL -->
+<div id="add-page-modal" class="modal hidden">
+  <h2>Add New Page</h2>
+  <label class="field-label" for="np-name">Page name</label>
+  <input type="text" id="np-name" class="text-input" placeholder="Enter page name…" />
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="np-cancel">Cancel</button>
+    <button class="btn btn-primary" id="np-create">Create Page</button>
+  </div>
+</div>
+
+<!-- RENAME PAGE / BOARD MODAL -->
+<div id="rename-modal" class="modal hidden">
+  <h2 id="rename-title">Rename</h2>
+  <input type="text" id="rename-input" class="text-input" />
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="rename-cancel">Cancel</button>
+    <button class="btn btn-primary" id="rename-save">Save</button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL (generic) -->
+<div id="confirm-modal" class="modal hidden">
+  <h2 id="confirm-title">Are you sure?</h2>
+  <p id="confirm-body" class="modal-text"></p>
+  <div class="modal-actions">
+    <button class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+    <button class="btn btn-danger" id="confirm-ok">Confirm</button>
+  </div>
+</div>
+
+<!-- TRASH MODAL -->
+<div id="trash-modal" class="modal wide hidden">
+  <div class="modal-head-row">
+    <h2><svg class="inline-ic" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg> Trash</h2>
+    <span class="muted-note">Items are permanently deleted after 30 days</span>
+  </div>
+  <div id="trash-list" class="trash-list"></div>
+  <div id="trash-empty-state" class="empty-state hidden">Trash is empty.</div>
+  <div class="modal-actions spread">
+    <button class="btn btn-danger-outline" id="empty-trash-btn">Empty Trash</button>
+    <button class="btn btn-ghost" id="trash-close-btn">Close</button>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal xwide hidden">
+  <button class="modal-close-x" id="settings-close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div class="settings-layout">
+    <div class="settings-sidebar">
+      <div class="settings-title">Settings</div>
+      <button class="settings-nav-item active" data-pane="general">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.36.1.75.1 1.11 0H22a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+        General
+      </button>
+      <button class="settings-nav-item" data-pane="language">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 4 6 4 9s-1.5 6.3-4 9c-2.5-2.7-4-6-4-9s1.5-6.3 4-9Z"/></svg>
+        Language
+      </button>
+      <button class="settings-nav-item" data-pane="assets">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        Asset Sources
+      </button>
+      <button class="settings-nav-item" data-pane="showcase">
+        <svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        More from Ellipsism
+      </button>
+      <button class="settings-nav-item" data-pane="about">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+        About
+      </button>
+    </div>
+
+    <div class="settings-content" id="settings-content">
+
+      <div class="settings-pane" data-pane="general" id="pane-general">
+        <h2 class="pane-title">General Settings</h2>
+
+        <div class="pane-section">
+          <div class="section-label">APPEARANCE</div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Compact mode</div>
+              <div class="setting-desc">Reduce spacing to show more bookmarks.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-compact" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Group right-side tools</div>
+              <div class="setting-desc">Keep Search and Settings visible, and group the other right-side buttons into one menu on this device.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-group-tools" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Hide extra bookmarks in long boards</div>
+              <div class="setting-desc">Automatically hide extra bookmarks in long boards.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-hide-extra" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row hidden" id="row-visible-count">
+            <div>
+              <div class="setting-name">Visible bookmarks before hide</div>
+              <div class="setting-desc">Choose how many bookmarks are shown before hiding the rest.</div>
+            </div>
+            <select id="opt-visible-count" class="select-input">
+              <option>5</option>
+              <option selected>10</option>
+              <option>15</option>
+              <option>20</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Shorten long titles</div>
+              <div class="setting-desc">Show titles on one line with "…".</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-shorten-titles" checked /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <div class="pane-section">
+          <div class="section-label">BEHAVIOR</div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Open links in new tab</div>
+              <div class="setting-desc">Open bookmarks in a new browser tab.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-new-tab" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Show bookmark descriptions</div>
+              <div class="setting-desc">Display saved descriptions below bookmark titles.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-show-desc" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Close tabs after Save All Tabs</div>
+              <div class="setting-desc">Automatically close the saved tabs in the current window.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-close-tabs" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Quick Save destination</div>
+              <div class="setting-desc">Where to save new links.</div>
+            </div>
+            <select id="opt-quick-save" class="select-input">
+              <option>Current Page</option>
+              <option>Last Used Board</option>
+              <option>Always Ask</option>
+            </select>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-name">Change quick save shortcut</div>
+              <div class="setting-desc">Open browser shortcut settings to change this key.</div>
+            </div>
+            <div class="shortcut-group">
+              <kbd class="kbd">Ctrl+Shift+Y</kbd>
+              <button class="btn btn-outline small" id="change-shortcut-btn">Change</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-pane hidden" data-pane="language" id="pane-language">
+        <h2 class="pane-title">Language</h2>
+        <input type="text" id="lang-search" class="text-input" placeholder="Search languages" />
+        <div id="lang-list" class="lang-list"></div>
+      </div>
+
+      <div class="settings-pane hidden" data-pane="assets" id="pane-assets">
+        <h2 class="pane-title">Asset Sources</h2>
+        <p class="pane-lede">Browse curated wallpapers and animated backgrounds from trusted partner sites, then bring your favorite in with Import Custom Media in the Style panel.</p>
+        <div id="asset-source-list" class="asset-source-list"></div>
+      </div>
+
+      <div class="settings-pane hidden" data-pane="showcase" id="pane-showcase">
+        <h2 class="pane-title">More from Ellipsism</h2>
+        <p class="pane-lede">Other builds from the studio behind Ellivance.</p>
+        <div id="showcase-list" class="showcase-list"></div>
+      </div>
+
+      <div class="settings-pane hidden" data-pane="about" id="pane-about">
+        <h2 class="pane-title">About</h2>
+        <div class="about-card">
+          <div class="about-icon"><img src="icons/icon128.png" alt="" width="56" height="56" /></div>
+          <div class="about-name">ELLIVANCE</div>
+          <div class="about-version" id="about-version">Version 1.0.0</div>
+          <div class="about-desc">A refined new tab workspace designed to organize and manage bookmarks through intuitive, customizable boards and pages.</div>
+        </div>
+        <div class="support-card">
+          <div class="section-label">DEVELOPED BY</div>
+          <div class="dev-row">
+            <div class="dev-avatar">EI</div>
+            <div>
+              <div class="setting-name">Ellipsism Industries</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- FIRST-RUN WALKTHROUGH -->
+<div id="onboarding-modal" class="modal onboarding hidden">
+  <button class="link-btn onboarding-skip" id="onboarding-skip">Skip</button>
+  <div class="onboarding-icon" id="onboarding-icon"></div>
+  <h2 id="onboarding-title"></h2>
+  <p class="onboarding-body" id="onboarding-body"></p>
+  <div class="onboarding-dots" id="onboarding-dots"></div>
+  <div class="modal-actions spread">
+    <button class="btn btn-ghost hidden" id="onboarding-back">Back</button>
+    <div style="flex:1;"></div>
+    <button class="btn btn-primary" id="onboarding-next">Next</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="hidden"></div>
+
+<!-- Floating clone shown while dragging a bookmark between boards -->
+<div id="link-drag-ghost" class="hidden"></div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

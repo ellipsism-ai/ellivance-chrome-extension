@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ellipse — Personal AI Assistant</title>
+<meta name="description" content="Ellipse: a personal AI assistant for understanding, automation, research and control.">
+<link rel="stylesheet" href="css/style.css"></head>
+<body>
+<header class="nav"><a href="#top" class="brand">ELLIPSE</a>
+<nav aria-label="Sections"><a href="#inside">Interface</a><a href="#demos">Demos</a><a href="#voice">Voice</a><a href="#video">Video</a><a href="#gallery">Gallery</a><a href="#privacy">Privacy</a></nav></header>
+<main id="top">
+<section class="hero">
+ <p class="pill"><i class="dot"></i>ELLIPSE ONLINE</p>
+ <h1>ELLIPSE</h1><p class="sub">Personal AI Assistant</p>
+ <p class="lead c">Your personal AI assistant for understanding, automation, research and control.</p>
+ <p><a class="btn f" href="#inside">Explore Ellipse</a> <a class="btn" href="#video">Watch Demo</a></p>
+ <div class="wave" aria-hidden="true" data-n="40"></div>
+ <figure class="shot"><img src="assets/screenshots/ellipse-interface.png" width="1917" height="1078" alt="The Ellipse desktop interface: central AI core, system monitor, activity log and command input"><figcaption>Real Ellipse interface (Mark XVII) — supplied screenshot.</figcaption></figure>
+</section>
+
+<section id="inside" class="rv"><p class="k">Interface</p><h2>Inside Ellipse</h2>
+<p class="lead">Select a part of the interface to see what it does. Highlights are drawn as outlines so nothing is covered.</p>
+<div class="split"><div class="frame" id="frame"><img src="assets/screenshots/ellipse-interface.png" width="1917" height="1078" alt="Ellipse interface" loading="lazy"><div id="hl" class="hl" hidden></div></div>
+<div id="calls" class="calls" role="list"></div></div>
+<p class="note">Live Mode and push-to-talk are not visible in this screenshot; see “Speak Your Way”.</p></section>
+
+<section id="demos" class="rv"><p class="k">Command → Result</p><h2>What a command does</h2>
+<p class="lead">27 demonstrated commands. Commands are as demonstrated; the processing sequence is a <b>visual animation</b>, not a live result. Recorded responses, audio and media appear only where real assets are added.</p>
+<div class="demo"><div id="dlist" class="dlist" role="list"></div><div id="stage" class="stage" aria-live="polite"></div></div></section>
+
+<section id="voice" class="rv"><p class="k">Voice</p><h2>Speak Your Way</h2>
+<p class="lead">Two ways to talk to Ellipse. Interactive illustration of the flow.</p>
+<div class="two">
+ <div class="card"><h3>Live Mode</h3><p class="m">Continuous voice interaction.</p><button class="btn f" id="live" aria-pressed="true">LIVE MODE ● ACTIVE</button></div>
+ <div class="card"><h3>Push-to-talk</h3><p class="m">Hold a key to speak, release to send. Press and hold the button (or Space while it is focused).</p><button class="btn" id="ptt">Hold to speak</button>
+ <ol class="steps" id="pst"><li>Key pressed</li><li>Listening</li><li>User speaks</li><li>Key released</li><li>Ellipse processes command</li></ol>
+ <p class="note">Which key is used, and whether it can be changed, should be confirmed against the actual Ellipse settings before publishing.</p></div></div></section>
+
+<section id="text" class="rv"><p class="k">Text</p><h2>Text command interface</h2>
+<div class="bar" aria-label="Simulated Ellipse command bar"><span id="tb" class="ph2">Type a command or question…</span><i class="cur"></i><button aria-label="Send" id="tsend">➤</button></div>
+<div id="tout" class="tout" aria-live="polite"></div><div id="tchips" class="chips"></div></section>
+
+<section id="video" class="rv"><p class="k">Video</p><h2>See Ellipse In Action</h2>
+<video id="mainvid" controls preload="none" poster="assets/screenshots/ellipse-interface.png" playsinline><source src="assets/videos/ellipse-demo.mp4" type="video/mp4">Your browser cannot play this video.</video>
+<p class="note">Full demo recording. If it does not play, place the file at <code>assets/videos/ellipse-demo.mp4</code>.</p>
+<div id="vcards" class="grid4"></div></section>
+
+<section id="gallery" class="rv"><p class="k">Gallery</p><h2>Screenshots</h2>
+<div id="gtabs" class="chips" role="tablist"></div><div id="ggrid" class="grid4"></div>
+<dialog id="lb"><div class="lbt"><button id="lprev" aria-label="Previous">‹</button><button id="lnext" aria-label="Next">›</button><button id="lzoom">Zoom</button><button id="lfs">Fullscreen</button><button id="lclose" aria-label="Close">✕</button></div><div class="lbi" id="lbi"><img id="limg" alt=""></div><p id="lcap" class="note"></p></dialog></section>
+
+<section id="caps" class="rv"><p class="k">Capabilities</p><h2>What Ellipse handles</h2><div id="capgrid" class="grid4 caps"></div></section>
+
+<section id="terminal" class="rv"><p class="k">Terminal</p><h2>Interactive Demonstration</h2>
+<p class="lead">These are simulated. Nothing runs on your computer.</p>
+<div class="term"><div class="th"><b>ELLIPSE TERMINAL</b><span><i class="dot"></i>ONLINE</span></div><div id="tlog" class="tlog" aria-live="polite"><p class="m">Choose a command below.</p></div></div><div id="tcmds" class="chips"></div></section>
+
+<section id="privacy" class="rv"><p class="k">Privacy &amp; Security</p><h2>Handled by your configuration</h2>
+<p class="lead">Your data and connected services should always be handled according to the permissions and integrations configured for your Ellipse installation. Email, memory and file features act on what you connect. Any screenshot or video shown here containing personal information should be blurred, redacted or replaced with demo data before publishing.</p></section>
+
+<section class="final rv"><h2 class="big">ELLIPSE</h2><p class="sub">Your personal AI assistant.</p><p class="lead c">See what Ellipse can do.</p>
+<p><a class="btn f" href="#video">Watch the demo</a> <a class="btn" href="#inside">Explore the interface</a></p><p class="pill"><i class="dot"></i>ELLIPSE ONLINE</p></section>
+</main>
+<footer class="foot">Ellipse — Personal AI Assistant · Interactive elements are illustrative animations unless labelled as recorded results.</footer>
+<script src="js/app.js"></script></body></html>
